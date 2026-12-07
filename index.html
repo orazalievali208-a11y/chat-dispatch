@@ -63,23 +63,6 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .add{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-bottom:14px}
 .add[hidden]{display:none}
 
-/* Смайлик панелі */
-.emobar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;position:relative}
-.emojis{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
-.chip{background:rgba(127,127,127,.12);border-radius:12px;padding:6px 10px;font-size:20px;line-height:1;font-weight:400;border:0;cursor:pointer}
-.chip:hover{background:var(--green-soft)}
-.emodots{width:36px;height:36px;font-size:20px}
-
-/* Смайлик редакциясы панелі */
-.emo-editor{margin-top:12px;padding:14px;border-radius:16px;background:rgba(127,127,127,.07);border:1px solid var(--line)}
-.emo-editor[hidden]{display:none}
-.emo-editor-row{display:flex;gap:8px;align-items:center}
-.emo-editor-row input{max-width:160px;text-align:center;font-size:18px;padding:8px 12px}
-.emo-editor-hint{font-size:12px;color:var(--muted);margin-top:8px}
-.emo-del-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.emo-del-item{background:rgba(214,69,69,.12);color:var(--danger);border-radius:10px;padding:4px 9px;font-size:16px;display:flex;align-items:center;gap:4px;border:0;cursor:pointer}
-.emo-del-item:hover{background:rgba(214,69,69,.22)}
-
 .barright{display:flex;align-items:center;gap:12px}
 .plus{width:38px;height:38px;padding:0;border-radius:50%;background:var(--green);color:#fff;font-size:24px;line-height:1;transition:transform .2s, background .15s}
 .plus:hover{background:var(--green-d)}
@@ -142,25 +125,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
   <section class="card">
     <h2>Хабарлама мәтіні</h2>
     <textarea id="msg" aria-label="Хабарлама мәтіні"></textarea>
-    <div class="emobar">
-      <div class="emojis" id="emojis" aria-label="Смайликтер"></div>
-      <div class="menuwrap">
-        <button class="dots emodots" id="emoMenuBtn" aria-label="Смайлик мәзірі" aria-haspopup="true" aria-expanded="false">&#8943;</button>
-        <div class="menu" id="emoMenu" hidden>
-          <button id="editEmoMenuBtn">Смайликтерді өңдеу</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="emo-editor" id="emoEditor" hidden>
-      <div class="emo-editor-row">
-        <input id="newEmoInput" placeholder="Смайлик 😊" maxlength="8">
-        <button class="btn-primary small" id="saveEmoBtn">Қосу</button>
-        <button class="btn-ghost small" id="closeEmoEditorBtn">Жабу</button>
-      </div>
-      <div class="emo-editor-hint">Сақталған смайликтерді өшіру үшін үстінен басыңыз:</div>
-      <div class="emo-del-list" id="emoDelList"></div>
-    </div>
   </section>
 
   <section class="card">
@@ -194,13 +158,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
 <script>
 (function(){
-  const KEY='wa_state_v3';
-  const EMO_KEY='wa_custom_emos_v2';
+  const KEY='wa_state_v4';
   const DEFAULT_MSG='Сәлеметсіз бе, {аты}!\n\nБұл — ортақ хабарлама үлгісі. Мұнда өз мәтініңізді жазыңыз.\n\nҚұрметпен,\nСіздің атыңыз';
   const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 
   let state, selected=new Set(), editingId=null;
-  let customEmos=['😊','👍','🙏','❤️','🎉'];
   const $=id=>document.getElementById(id);
   const msg=$('msg'), list=$('list');
 
@@ -218,17 +180,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
       const s=localStorage.getItem(KEY);
       if(s){ state=JSON.parse(s); }
       else{ state=defaults(); }
-      const savedEmos=localStorage.getItem(EMO_KEY);
-      if(savedEmos){
-        const parsed=JSON.parse(savedEmos);
-        if(Array.isArray(parsed)&&parsed.length) customEmos=parsed;
-      }
     }catch(e){ state=defaults(); }
     if(!state.groups||!state.groups.length) state=defaults();
     if(!state.groups.some(g=>g.id===state.active)) state.active=state.groups[0].id;
   }
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
-  function saveEmos(){ try{ localStorage.setItem(EMO_KEY,JSON.stringify(customEmos)); }catch(e){} }
   const group=()=>state.groups.find(g=>g.id===state.active);
   const digits=s=>String(s).replace(/\D/g,'');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -250,7 +206,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     const g=group(), people=g.people;
     renderTabs();
     if(document.activeElement!==msg) msg.value=g.msg;
-    updateEmojis();
     list.innerHTML='';
     if(!people.length) list.innerHTML='<li class="empty">Бұл топ бос. Жоғарыдан алғашқы адамды қосыңыз.</li>';
     people.forEach((p,i)=>{
@@ -310,21 +265,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
   });
 
   const menu=$('groupMenu'), menuBtn=$('menuBtn');
-  const emoMenu=$('emoMenu'), emoMenuBtn=$('emoMenuBtn');
-
   menuBtn.addEventListener('click',e=>{
     e.stopPropagation();
-    emoMenu.hidden=true; emoMenuBtn.setAttribute('aria-expanded','false');
     menu.hidden=!menu.hidden; menuBtn.setAttribute('aria-expanded',String(!menu.hidden));
-  });
-  emoMenuBtn.addEventListener('click',e=>{
-    e.stopPropagation();
-    menu.hidden=true; menuBtn.setAttribute('aria-expanded','false');
-    emoMenu.hidden=!emoMenu.hidden; emoMenuBtn.setAttribute('aria-expanded',String(!emoMenu.hidden));
   });
   document.addEventListener('click',()=>{
     menu.hidden=true; menuBtn.setAttribute('aria-expanded','false');
-    emoMenu.hidden=true; emoMenuBtn.setAttribute('aria-expanded','false');
   });
 
   $('renameGroup').addEventListener('click',()=>{
@@ -380,66 +326,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
   $('resetBtn').addEventListener('click',()=>{
     if(confirm('Осы топтағы «Жіберілді» белгілері тазартылсын ба?')){ group().people.forEach(p=>p.sent=false); save(); render(); }
   });
-
-  function updateEmojis(){
-    const box=$('emojis'); if(!box) return;
-    box.innerHTML='';
-    customEmos.forEach(emo=>{
-      const b=document.createElement('button');
-      b.type='button'; b.className='chip'; b.textContent=emo;
-      b.title='Қосу'; b.dataset.e=emo;
-      box.appendChild(b);
-    });
-    renderEmoDelList();
-  }
-
-  function renderEmoDelList(){
-    const delBox=$('emoDelList'); if(!delBox) return;
-    delBox.innerHTML='';
-    customEmos.forEach((e,idx)=>{
-      const b=document.createElement('button');
-      b.type='button'; b.className='emo-del-item';
-      b.innerHTML=`<span>${esc(e)}</span><small>✕</small>`;
-      b.title='Өшіру';
-      b.addEventListener('click',()=>{
-        customEmos.splice(idx,1);
-        saveEmos(); updateEmojis();
-      });
-      delBox.appendChild(b);
-    });
-  }
-
-  $('emojis').addEventListener('click',e=>{
-    const b=e.target.closest('.chip'); if(!b) return;
-    const a=msg.selectionStart ?? msg.value.length, z=msg.selectionEnd ?? a;
-    const before=msg.value.slice(0,a), pre=(before&&!/\s$/.test(before))?' ':'';
-    const ins=pre+b.dataset.e;
-    msg.value=before+ins+msg.value.slice(z);
-    const pos=a+ins.length; msg.focus(); msg.setSelectionRange(pos,pos);
-    group().msg=msg.value; save();
-  });
-
-  $('editEmoMenuBtn').addEventListener('click',()=>{
-    $('emoEditor').hidden=false;
-    $('newEmoInput').focus();
-  });
-  $('closeEmoEditorBtn').addEventListener('click',()=>{
-    $('emoEditor').hidden=true;
-  });
-
-  function addCustomEmo(){
-    const val=$('newEmoInput').value.trim();
-    if(!val) return;
-    if(!customEmos.includes(val)){
-      customEmos.push(val);
-      saveEmos();
-      updateEmojis();
-    }
-    $('newEmoInput').value='';
-    $('newEmoInput'].focus();
-  }
-  $('saveEmoBtn').addEventListener('click',addCustomEmo);
-  $('newEmoInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addCustomEmo(); });
 
   load(); render();
 })();
