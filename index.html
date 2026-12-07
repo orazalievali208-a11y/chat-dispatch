@@ -21,9 +21,8 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe 
 .wrap{max-width:880px;margin:0 auto;padding:28px 16px 60px}
 header{margin-bottom:18px}
 h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
-header p{margin:0;color:var(--muted)}
 .card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);
-  border-radius:24px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  border-radius:24px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:visible}
 .card h2{font-size:17px;margin:0 0 12px;font-weight:600}
 textarea,input[type=text],input:not([type]),input[type=tel]{font:inherit;color:var(--text);background:rgba(127,127,127,.08);border:1px solid var(--line);border-radius:14px;
   padding:12px 14px;width:100%;outline:none;transition:border-color .15s, box-shadow .15s}
@@ -44,13 +43,13 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .tab:hover{color:var(--text)}
 .tab.active{background:var(--green);border-color:var(--green);color:#fff}
 .tab.add{background:transparent;border-style:dashed;color:var(--green-d)}
-.tabrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
+.tabrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;position:relative}
 .tabrow .tabs{flex:1;min-width:0;margin-bottom:0}
 .menuwrap{position:relative;flex:none}
 .dots{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:22px;line-height:1;display:grid;place-items:center}
 .dots:hover{background:rgba(127,127,127,.2)}
-.menu{position:absolute;right:0;top:46px;z-index:20;min-width:210px;padding:6px;border-radius:16px;
-  background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.menu{position:absolute;right:0;top:46px;z-index:999;min-width:210px;padding:6px;border-radius:16px;
+  background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
 .menu[hidden]{display:none}
 .menu button{background:transparent;color:var(--text);text-align:left;border-radius:10px;padding:10px 12px;font-weight:500}
 .menu button:hover{background:rgba(127,127,127,.14)}
@@ -65,7 +64,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .add[hidden]{display:none}
 
 /* Смайлик панелі */
-.emobar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.emobar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;position:relative}
 .emojis{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .chip{background:rgba(127,127,127,.12);border-radius:12px;padding:6px 10px;font-size:20px;line-height:1;font-weight:400;border:0;cursor:pointer}
 .chip:hover{background:var(--green-soft)}
@@ -280,7 +279,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     });
     const done=people.filter(p=>p.sent).length;
     $('progress').innerHTML=`Жіберілді: <b>${done}</b> / ${people.length}`;
-    $('meter'].style.width=(people.length?done/people.length*100:0)+'%';
+    $('meter').style.width=(people.length?done/people.length*100:0)+'%';
     updateBulk();
   }
 
@@ -368,7 +367,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     const n=$('newName').value.trim(), ph=$('newPhone').value.trim();
     if(!n||digits(ph).length<7){ alert('Аты мен дұрыс телефон нөмірін енгізіңіз.'); return; }
     group().people.push({id:uid(),name:n,phone:ph,sent:false});
-    $('newName').value=''; $('newPhone').value=''; $('newName').focus(); save(); render();
+    $('newName').value=''; $('newPhone').value=''; $('newName'].focus(); save(); render();
   }
   $('plusBtn').addEventListener('click',()=>{
     const f=$('addForm'); f.hidden=!f.hidden;
