@@ -29,8 +29,6 @@ textarea,input[type=text],input:not([type]),input[type=tel]{font:inherit;color:v
   padding:12px 14px;width:100%;outline:none;transition:border-color .15s, box-shadow .15s}
 textarea{min-height:160px;resize:vertical;line-height:1.5}
 textarea:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(37,165,90,.18)}
-.hint{font-size:13px;color:var(--muted);margin-top:8px}
-.hint code{background:var(--green-soft);padding:1px 6px;border-radius:6px;color:var(--green-d)}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;font-weight:600;transition:transform .08s, background .15s, opacity .15s}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -49,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .tabrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
 .tabrow .tabs{flex:1;min-width:0;margin-bottom:0}
 .menuwrap{position:relative;flex:none}
-.dots{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:22px;line-height:1}
+.dots{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:22px;line-height:1;display:grid;place-items:center}
 .dots:hover{background:rgba(127,127,127,.2)}
 .menu{position:absolute;right:0;top:46px;z-index:20;min-width:210px;padding:6px;border-radius:16px;
   background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column}
@@ -69,9 +67,8 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 /* Смайлик панелі */
 .emobar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
 .emojis{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
-.chip{background:rgba(127,127,127,.12);border-radius:12px;padding:6px 10px;font-size:20px;line-height:1;font-weight:400}
+.chip{background:rgba(127,127,127,.12);border-radius:12px;padding:6px 10px;font-size:20px;line-height:1;font-weight:400;border:0;cursor:pointer}
 .chip:hover{background:var(--green-soft)}
-.chip.hit{background:var(--green-soft);box-shadow:inset 0 0 0 1.5px var(--green)}
 .emodots{width:36px;height:36px;font-size:20px}
 
 /* Смайлик редакциясы панелі */
@@ -81,15 +78,12 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(37,165,90,.4);ou
 .emo-editor-row input{max-width:160px;text-align:center;font-size:18px;padding:8px 12px}
 .emo-editor-hint{font-size:12px;color:var(--muted);margin-top:8px}
 .emo-del-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.emo-del-item{background:rgba(214,69,69,.12);color:var(--danger);border-radius:10px;padding:4px 9px;font-size:16px;display:flex;align-items:center;gap:4px}
+.emo-del-item{background:rgba(214,69,69,.12);color:var(--danger);border-radius:10px;padding:4px 9px;font-size:16px;display:flex;align-items:center;gap:4px;border:0;cursor:pointer}
 .emo-del-item:hover{background:rgba(214,69,69,.22)}
 
 .barright{display:flex;align-items:center;gap:12px}
 .plus{width:38px;height:38px;padding:0;border-radius:50%;background:var(--green);color:#fff;font-size:24px;line-height:1;transition:transform .2s, background .15s}
 .plus:hover{background:var(--green-d)}
-.selbar{padding:8px 12px}
-.selbar label.small-label{font-size:13px;gap:6px}
-.selbar .small-label input[type=checkbox]{width:16px;height:16px}
 .small{padding:6px 12px;font-size:13px;font-weight:500}
 .plus[aria-expanded="true"]{transform:rotate(45deg)}
 
@@ -154,7 +148,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
       <div class="menuwrap">
         <button class="dots emodots" id="emoMenuBtn" aria-label="Смайлик мәзірі" aria-haspopup="true" aria-expanded="false">&#8943;</button>
         <div class="menu" id="emoMenu" hidden>
-          <button id="editEmoMenuBtn">Редакция смайлика</button>
+          <button id="editEmoMenuBtn">Смайликтерді өңдеу</button>
         </div>
       </div>
     </div>
@@ -172,7 +166,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
   <section class="card">
     <div class="bar">
-      <h2 style="margin:0">Контакты</h2>
+      <h2 style="margin:0">Контактілер</h2>
       <div class="barright">
         <div class="progress" id="progress"></div>
         <button class="plus" id="plusBtn" aria-label="Контакт қосу" aria-expanded="false">+</button>
@@ -201,9 +195,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
 
 <script>
 (function(){
-  const KEY='wa_state_v2';
-  const EMO_KEY='wa_custom_emos_v1';
-  const OLD_MSG='wa_msg_v1', OLD_LIST='wa_list_v1';
+  const KEY='wa_state_v3';
+  const EMO_KEY='wa_custom_emos_v2';
   const DEFAULT_MSG='Сәлеметсіз бе, {аты}!\n\nБұл — ортақ хабарлама үлгісі. Мұнда өз мәтініңізді жазыңыз.\n\nҚұрметпен,\nСіздің атыңыз';
   const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 
@@ -225,12 +218,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     try{
       const s=localStorage.getItem(KEY);
       if(s){ state=JSON.parse(s); }
-      else{
-        state=defaults();
-        const ol=localStorage.getItem(OLD_LIST);
-        if(ol){ state.groups[0].people=JSON.parse(ol);
-          const om=localStorage.getItem(OLD_MSG); if(om!==null) state.groups[0].msg=om; }
-      }
+      else{ state=defaults(); }
       const savedEmos=localStorage.getItem(EMO_KEY);
       if(savedEmos){
         const parsed=JSON.parse(savedEmos);
@@ -292,7 +280,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     });
     const done=people.filter(p=>p.sent).length;
     $('progress').innerHTML=`Жіберілді: <b>${done}</b> / ${people.length}`;
-    $('meter').style.width=(people.length?done/people.length*100:0)+'%';
+    $('meter'].style.width=(people.length?done/people.length*100:0)+'%';
     updateBulk();
   }
 
@@ -312,7 +300,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     p.sent=true; selected.delete(p.id); save();
   }
 
-  // Топтар
   $('tabs').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
     if(b.id==='addGroup'){
@@ -322,6 +309,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     }else{ state.active=+b.dataset.id; }
     selected.clear(); editingId=null; save(); render();
   });
+
   const menu=$('groupMenu'), menuBtn=$('menuBtn');
   const emoMenu=$('emoMenu'), emoMenuBtn=$('emoMenuBtn');
 
@@ -351,7 +339,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     state.active=state.groups[0].id; selected.clear(); save(); render();
   });
 
-  // Тізім әрекеттері
   list.addEventListener('click',e=>{
     const el=e.target.closest('[data-a]'); if(!el) return;
     const li=el.closest('.row'), g=group(), p=g.people.find(x=>x.id==li.dataset.id); if(!p) return;
@@ -390,70 +377,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
   });
   $('addBtn').addEventListener('click',add);
   [$('newName'),$('newPhone')].forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter') add(); }));
-  msg.addEventListener('input',()=>{ group().msg=msg.value; save(); updateEmojis(); });
+  msg.addEventListener('input',()=>{ group().msg=msg.value; save(); });
   $('resetBtn').addEventListener('click',()=>{
     if(confirm('Осы топтағы «Жіберілді» белгілері тазартылсын ба?')){ group().people.forEach(p=>p.sent=false); save(); render(); }
   });
 
-  // Смайликтер: сөз түбірі -> смайлик (қазақша және орысша)
-  const EMO=[
-    [['сәлем','привет','здравств'],'👋'],
-    [['рахмет','алғыс','спасибо','благодар'],'🙏'],
-    [['құттықта','тойы','мереке','поздрав','праздник'],'🎉'],
-    [['туған күн','день рожд'],'🎂'],
-    [['лагер'],'⛺'],
-    [['ата-ана','родител'],'👨‍👩‍👧'],
-    [['балал','бала','дети','ребен','ребён'],'🧒'],
-    [['жиналыс','кездесу','собрани','встреч'],'📅'],
-    [['уақыт','сағат','время','час '],'⏰'],
-    [['төлем','ақша','оплат','деньги','взнос'],'💳'],
-    [['автобус','көлік','транспорт'],'🚌'],
-    [['тамақ','түскі','ас мәзір','еда','обед','питани'],'🍽️'],
-    [['су ','вода','воду'],'💧'],
-    [['құжат','документ','справк','анықтама'],'📄'],
-    [['маңызды','назар','важно','внимани'],'❗'],
-    [['сұрақ','вопрос'],'❓'],
-    [['қош келдіңіз','қош келд','добро пожал'],'🤗'],
-    [['сау болыңыз','көріскенше','до свидан'],'👋'],
-    [['сәт','удач'],'🍀'],
-    [['жақсы','керемет','отлично','хорошо'],'👍'],
-    [['ойын','игра'],'🎮'],
-    [['спорт','футбол'],'⚽'],
-    [['сурет','фото'],'📸'],
-    [['мекенжай','адрес','орын','место'],'📍'],
-    [['телефон','қоңырау','звон','позвон'],'📞'],
-    [['жаз','лето'],'☀️'],
-    [['қыс','зима'],'❄️'],
-    [['жаңбыр','дождь'],'🌧️'],
-    [['жүрек','махаббат','любов'],'❤️'],
-    [['қуан','радост','счасть'],'😊'],
-    [['ертең','завтра'],'📆'],
-    [['бүгін','сегодня'],'📌']
-  ];
-
-  function findHits(text){
-    const t=text.toLowerCase(), hits=[];
-    EMO.forEach(([keys,emo])=>{
-      let best=-1;
-      keys.forEach(k=>{ const i=t.indexOf(k); if(i!==-1&&(best===-1||i<best)) best=i; });
-      if(best!==-1) hits.push({emo,idx:best,keys});
-    });
-    return hits;
-  }
-
   function updateEmojis(){
     const box=$('emojis'); if(!box) return;
-    const hits=findHits(msg.value), seen=new Set();
     box.innerHTML='';
-    const addChip=(emo,hit)=>{
-      if(seen.has(emo)) return; seen.add(emo);
+    customEmos.forEach(emo=>{
       const b=document.createElement('button');
-      b.type='button'; b.className='chip'+(hit?' hit':''); b.textContent=emo;
-      b.title=hit?'Мәтінге сәйкес':'Қосу'; b.dataset.e=emo;
+      b.type='button'; b.className='chip'; b.textContent=emo;
+      b.title='Қосу'; b.dataset.e=emo;
       box.appendChild(b);
-    };
-    hits.sort((a,b)=>a.idx-b.idx).forEach(h=>addChip(h.emo,true));
-    customEmos.forEach(e=>addChip(e,false));
+    });
     renderEmoDelList();
   }
 
@@ -480,13 +417,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
     const ins=pre+b.dataset.e;
     msg.value=before+ins+msg.value.slice(z);
     const pos=a+ins.length; msg.focus(); msg.setSelectionRange(pos,pos);
-    group().msg=msg.value; save(); updateEmojis();
+    group().msg=msg.value; save();
   });
 
-  // Смайлик редакциясы мәзірі мен батырмалары
   $('editEmoMenuBtn').addEventListener('click',()=>{
-    const ed=$('emoEditor');
-    ed.hidden=false;
+    $('emoEditor').hidden=false;
     $('newEmoInput').focus();
   });
   $('closeEmoEditorBtn').addEventListener('click',()=>{
@@ -502,7 +437,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);cursor:poi
       updateEmojis();
     }
     $('newEmoInput').value='';
-    $('newEmoInput').focus();
+    $('newEmoInput'].focus();
   }
   $('saveEmoBtn').addEventListener('click',addCustomEmo);
   $('newEmoInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addCustomEmo(); });
